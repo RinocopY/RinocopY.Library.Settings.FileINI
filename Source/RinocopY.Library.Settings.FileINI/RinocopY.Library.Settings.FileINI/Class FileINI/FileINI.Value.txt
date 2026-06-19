@@ -1,0 +1,557 @@
+' ================================================================================
+' RinocopY.Library.Settings.FileINI
+' Copyright (c) 2026 Severino Remus / RinocopY
+' Alle Rechte vorbehalten. / All rights reserved.
+'
+' Diese Datei ist Bestandteil von RinocopY.Library.Settings.FileINI.
+' Weitere Informationen befinden sich in der Datei LICENSE.md.
+'
+' This file is part of RinocopY.Library.Settings.FileINI.
+' For more information, see the LICENSE.md file.
+' ================================================================================
+
+Partial Public Class FileINI
+
+    Partial Public Class Value
+
+        Public Shared Function [Set](_FilePath_ As String, _INIKeyPath_ As String, _INIValueName_ As String, _INIValueData_ As Object, _INIValueKind_ As FileINI.ValueKind) As FileINI.Value.Result.Set
+
+            Try
+
+                If _FilePath_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Set.InvalidFilePath
+
+                End If
+
+                If _INIKeyPath_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Set.InvalidKeyPath
+
+                End If
+
+                If _INIValueName_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Set.InvalidValueName
+
+                End If
+
+                Dim _CleanFilePath_ As String = System.IO.Path.GetFullPath(_FilePath_.Trim())
+
+                Dim _CleanKeyPath_ As String = _INIKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If System.IO.File.Exists(_CleanFilePath_) = False Then
+
+                    Return FileINI.Value.Result.Set.FileNotFound
+
+                End If
+
+                If (System.IO.File.GetAttributes(_CleanFilePath_) And System.IO.FileAttributes.ReadOnly) = System.IO.FileAttributes.ReadOnly Then
+
+                    Return FileINI.Value.Result.Set.ReadOnly
+
+                End If
+
+                Dim _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))) = FileINI.Load(_CleanFilePath_)
+
+                If _Settings_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Set.ReadError
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return FileINI.Value.Result.Set.KeyNotFound
+
+                End If
+
+                Dim _ValueDictionary_ As New Dictionary(Of String, Object)(StringComparer.OrdinalIgnoreCase)
+
+                Select Case _INIValueKind_
+
+                    Case FileINI.ValueKind.String, FileINI.ValueKind.ExpandString
+
+                        If _INIValueData_ Is Nothing = True Then
+
+                            Return FileINI.Value.Result.Set.InvalidValueData
+
+                        End If
+
+                        _ValueDictionary_("Data") = CStr(_INIValueData_)
+
+                    Case FileINI.ValueKind.DWord
+
+                        _ValueDictionary_("Data") = CInt(_INIValueData_)
+
+                    Case FileINI.ValueKind.QWord
+
+                        _ValueDictionary_("Data") = CLng(_INIValueData_)
+
+                    Case FileINI.ValueKind.Binary
+
+                        Dim _Bytes_ As Byte() = TryCast(_INIValueData_, Byte())
+
+                        If _Bytes_ Is Nothing = True Then
+
+                            Return FileINI.Value.Result.Set.InvalidValueData
+
+                        End If
+
+                        _ValueDictionary_("Data") = _Bytes_
+
+                    Case FileINI.ValueKind.MultiString
+
+                        Dim _Strings_ As String() = TryCast(_INIValueData_, String())
+
+                        If _Strings_ Is Nothing = True Then
+
+                            Return FileINI.Value.Result.Set.InvalidValueData
+
+                        End If
+
+                        _ValueDictionary_("Data") = _Strings_
+
+                    Case Else
+
+                        Return FileINI.Value.Result.Set.InvalidValueKind
+
+                End Select
+
+                _ValueDictionary_("Type") = _INIValueKind_.ToString()
+
+                _Settings_(_CleanKeyPath_)(_INIValueName_) = _ValueDictionary_
+
+                If FileINI.Save(_CleanFilePath_, _Settings_) = FileINI.Result.Save.Success Then
+
+                    Return FileINI.Value.Result.Set.Success
+
+                End If
+
+                Return FileINI.Value.Result.Set.WriteError
+
+            Catch _Exception_ As System.UnauthorizedAccessException
+
+                Return FileINI.Value.Result.Set.AccessDenied
+
+            Catch _Exception_ As System.IO.IOException
+
+                Return FileINI.Value.Result.Set.WriteError
+
+            Catch _Exception_ As System.Exception
+
+                Return FileINI.Value.Result.Set.Error
+
+            End Try
+
+        End Function
+
+        Public Shared Function [Get](_FilePath_ As String, _INIKeyPath_ As String, _INIValueName_ As String) As Object
+
+            Try
+
+                If _FilePath_ Is Nothing = True OrElse _INIKeyPath_ Is Nothing = True OrElse _INIValueName_ Is Nothing = True Then
+
+                    Return Nothing
+
+                End If
+
+                Dim _CleanFilePath_ As String = System.IO.Path.GetFullPath(_FilePath_.Trim())
+
+                Dim _CleanKeyPath_ As String = _INIKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                Dim _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))) = FileINI.Load(_CleanFilePath_)
+
+                If _Settings_ Is Nothing = True Then
+
+                    Return Nothing
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                If _Settings_(_CleanKeyPath_).ContainsKey(_INIValueName_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                Return _Settings_(_CleanKeyPath_)(_INIValueName_)("Data")
+
+            Catch _Exception_ As System.Exception
+
+                Return Nothing
+
+            End Try
+
+        End Function
+
+        Public Shared Function [GetValueKind](_FilePath_ As String, _INIKeyPath_ As String, _INIValueName_ As String) As FileINI.ValueKind?
+
+            Try
+
+                If _FilePath_ Is Nothing = True OrElse _INIKeyPath_ Is Nothing = True OrElse _INIValueName_ Is Nothing = True Then
+
+                    Return Nothing
+
+                End If
+
+                Dim _CleanFilePath_ As String = System.IO.Path.GetFullPath(_FilePath_.Trim())
+
+                Dim _CleanKeyPath_ As String = _INIKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                Dim _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))) = FileINI.Load(_CleanFilePath_)
+
+                If _Settings_ Is Nothing = True Then
+
+                    Return Nothing
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                If _Settings_(_CleanKeyPath_).ContainsKey(_INIValueName_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                Dim _TypeText_ As String = CStr(_Settings_(_CleanKeyPath_)(_INIValueName_)("Type"))
+
+                Return CType([Enum].Parse(GetType(FileINI.ValueKind), _TypeText_), FileINI.ValueKind)
+
+            Catch _Exception_ As System.Exception
+
+                Return Nothing
+
+            End Try
+
+        End Function
+
+        Public Shared Function [Delete](_FilePath_ As String, _INIKeyPath_ As String, _INIValueName_ As String) As FileINI.Value.Result.Delete
+
+            Try
+
+                If _FilePath_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Delete.InvalidFilePath
+
+                End If
+
+                If _INIKeyPath_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Delete.InvalidKeyPath
+
+                End If
+
+                If _INIValueName_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Delete.InvalidValueName
+
+                End If
+
+                Dim _CleanFilePath_ As String = System.IO.Path.GetFullPath(_FilePath_.Trim())
+
+                Dim _CleanKeyPath_ As String = _INIKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If System.IO.File.Exists(_CleanFilePath_) = False Then
+
+                    Return FileINI.Value.Result.Delete.FileNotFound
+
+                End If
+
+                If (System.IO.File.GetAttributes(_CleanFilePath_) And System.IO.FileAttributes.ReadOnly) = System.IO.FileAttributes.ReadOnly Then
+
+                    Return FileINI.Value.Result.Delete.ReadOnly
+
+                End If
+
+                Dim _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))) = FileINI.Load(_CleanFilePath_)
+
+                If _Settings_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Delete.ReadError
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return FileINI.Value.Result.Delete.KeyNotFound
+
+                End If
+
+                If _Settings_(_CleanKeyPath_).ContainsKey(_INIValueName_) = False Then
+
+                    Return FileINI.Value.Result.Delete.ValueNotFound
+
+                End If
+
+                _Settings_(_CleanKeyPath_).Remove(_INIValueName_)
+
+                If FileINI.Save(_CleanFilePath_, _Settings_) = FileINI.Result.Save.Success Then
+
+                    Return FileINI.Value.Result.Delete.Success
+
+                End If
+
+                Return FileINI.Value.Result.Delete.WriteError
+
+            Catch _Exception_ As System.UnauthorizedAccessException
+
+                Return FileINI.Value.Result.Delete.AccessDenied
+
+            Catch _Exception_ As System.IO.IOException
+
+                Return FileINI.Value.Result.Delete.WriteError
+
+            Catch _Exception_ As System.Exception
+
+                Return FileINI.Value.Result.Delete.Error
+
+            End Try
+
+        End Function
+
+        Public Shared Function [Exists](_FilePath_ As String, _INIKeyPath_ As String, _INIValueName_ As String) As FileINI.Value.Result.Exists
+
+            Try
+
+                If _FilePath_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Exists.InvalidFilePath
+
+                End If
+
+                If _INIKeyPath_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Exists.InvalidKeyPath
+
+                End If
+
+                If _INIValueName_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Exists.InvalidValueName
+
+                End If
+
+                Dim _CleanFilePath_ As String = System.IO.Path.GetFullPath(_FilePath_.Trim())
+
+                Dim _CleanKeyPath_ As String = _INIKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If System.IO.File.Exists(_CleanFilePath_) = False Then
+
+                    Return FileINI.Value.Result.Exists.FileNotFound
+
+                End If
+
+                Dim _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))) = FileINI.Load(_CleanFilePath_)
+
+                If _Settings_ Is Nothing = True Then
+
+                    Return FileINI.Value.Result.Exists.Error
+
+                End If
+
+                If _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return FileINI.Value.Result.Exists.KeyNotFound
+
+                End If
+
+                If _Settings_(_CleanKeyPath_).ContainsKey(_INIValueName_) = True Then
+
+                    Return FileINI.Value.Result.Exists.Exists
+
+                End If
+
+                Return FileINI.Value.Result.Exists.NotExists
+
+            Catch _Exception_ As System.UnauthorizedAccessException
+
+                Return FileINI.Value.Result.Exists.AccessDenied
+
+            Catch _Exception_ As System.IO.IOException
+
+                Return FileINI.Value.Result.Exists.ReadError
+
+            Catch _Exception_ As System.Exception
+
+                Return FileINI.Value.Result.Exists.Error
+
+            End Try
+
+        End Function
+
+        Public Shared Function [GetValueNames](_FilePath_ As String, _INIKeyPath_ As String) As List(Of String)
+
+            Try
+
+                If _FilePath_ Is Nothing = True OrElse _INIKeyPath_ Is Nothing = True Then
+
+                    Return Nothing
+
+                End If
+
+                Dim _CleanFilePath_ As String = System.IO.Path.GetFullPath(_FilePath_.Trim())
+
+                Dim _CleanKeyPath_ As String = _INIKeyPath_.Trim().Replace("/", "\")
+
+                If _CleanKeyPath_ = String.Empty Then
+
+                    _CleanKeyPath_ = "\"
+
+                End If
+
+                If _CleanKeyPath_.StartsWith("\") = False Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                If _CleanKeyPath_ <> "\" AndAlso _CleanKeyPath_.EndsWith("\") = True AndAlso _CleanKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _CleanKeyPath_ = "\" & _CleanKeyPath_.Trim("\"c)
+
+                End If
+
+                Dim _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))) = FileINI.Load(_CleanFilePath_)
+
+                If _Settings_ Is Nothing = True OrElse _Settings_.ContainsKey(_CleanKeyPath_) = False Then
+
+                    Return Nothing
+
+                End If
+
+                Return New List(Of String)(_Settings_(_CleanKeyPath_).Keys)
+
+            Catch _Exception_ As System.Exception
+
+                Return Nothing
+
+            End Try
+
+        End Function
+
+        Public Shared Function [GetValueCount](_FilePath_ As String, _INIKeyPath_ As String) As Integer?
+
+            Try
+
+                Dim _ValueNames_ As List(Of String) = FileINI.Value.GetValueNames(_FilePath_, _INIKeyPath_)
+
+                If _ValueNames_ Is Nothing = True Then
+
+                    Return Nothing
+
+                End If
+
+                Return _ValueNames_.Count
+
+            Catch _Exception_ As System.Exception
+
+                Return Nothing
+
+            End Try
+
+        End Function
+
+    End Class
+
+End Class

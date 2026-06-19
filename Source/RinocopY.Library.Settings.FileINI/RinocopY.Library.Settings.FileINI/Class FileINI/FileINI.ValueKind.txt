@@ -1,0 +1,31 @@
+' ================================================================================
+' RinocopY.Library.Settings.FileINI
+' Copyright (c) 2026 Severino Remus / RinocopY
+' Alle Rechte vorbehalten. / All rights reserved.
+'
+' Diese Datei ist Bestandteil von RinocopY.Library.Settings.FileINI.
+' Weitere Informationen befinden sich in der Datei LICENSE.md.
+'
+' This file is part of RinocopY.Library.Settings.FileINI.
+' For more information, see the LICENSE.md file.
+' ================================================================================
+
+Partial Public Class FileINI
+
+    Public Enum ValueKind
+
+        [String] = 1
+
+        [ExpandString] = 2
+
+        [Binary] = 3
+
+        [DWord] = 4
+
+        [MultiString] = 7
+
+        [QWord] = 11
+
+    End Enum
+
+End Class

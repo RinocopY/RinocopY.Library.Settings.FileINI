@@ -1,0 +1,1259 @@
+' ================================================================================
+' RinocopY.Library.Settings.FileINI
+' Copyright (c) 2026 Severino Remus / RinocopY
+' Alle Rechte vorbehalten. / All rights reserved.
+'
+' Diese Datei ist Bestandteil von RinocopY.Library.Settings.FileINI.
+' Weitere Informationen befinden sich in der Datei LICENSE.md.
+'
+' This file is part of RinocopY.Library.Settings.FileINI.
+' For more information, see the LICENSE.md file.
+' ================================================================================
+
+Partial Public Class FileINI
+
+    Public Shared Function [Create](_FilePath_ As String) As FileINI.Result.Create
+
+        Try
+
+            If _FilePath_ Is Nothing = True Then
+
+                Return FileINI.Result.Create.InvalidFilePath
+
+            End If
+
+            Dim _CleanFilePath_ As String = _FilePath_.Trim()
+
+            If _CleanFilePath_ = String.Empty Then
+
+                Return FileINI.Result.Create.InvalidFilePath
+
+            End If
+
+            _CleanFilePath_ = System.IO.Path.GetFullPath(_CleanFilePath_)
+
+            If System.IO.Path.GetFileName(_CleanFilePath_) = String.Empty Then
+
+                Return FileINI.Result.Create.InvalidFilePath
+
+            End If
+
+            If System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(_CleanFilePath_)) = False Then
+
+                Return FileINI.Result.Create.DirectoryNotFound
+
+            End If
+
+            If System.IO.File.Exists(_CleanFilePath_) = True Then
+
+                Return FileINI.Result.Create.AlreadyExists
+
+            End If
+
+            System.IO.File.WriteAllText(_CleanFilePath_, "[\]" & System.Environment.NewLine, System.Text.Encoding.UTF8)
+
+            Return FileINI.Result.Create.Success
+
+        Catch _Exception_ As System.UnauthorizedAccessException
+
+            Return FileINI.Result.Create.AccessDenied
+
+        Catch _Exception_ As System.IO.IOException
+
+            Return FileINI.Result.Create.WriteError
+
+        Catch _Exception_ As System.Exception
+
+            Return FileINI.Result.Create.Error
+
+        End Try
+
+    End Function
+
+    Public Shared Function [Delete](_FilePath_ As String) As FileINI.Result.Delete
+
+        Try
+
+            If _FilePath_ Is Nothing = True Then
+
+                Return FileINI.Result.Delete.InvalidFilePath
+
+            End If
+
+            Dim _CleanFilePath_ As String = _FilePath_.Trim()
+
+            If _CleanFilePath_ = String.Empty Then
+
+                Return FileINI.Result.Delete.InvalidFilePath
+
+            End If
+
+            _CleanFilePath_ = System.IO.Path.GetFullPath(_CleanFilePath_)
+
+            If System.IO.File.Exists(_CleanFilePath_) = False Then
+
+                Return FileINI.Result.Delete.FileNotFound
+
+            End If
+
+            If (System.IO.File.GetAttributes(_CleanFilePath_) And System.IO.FileAttributes.ReadOnly) = System.IO.FileAttributes.ReadOnly Then
+
+                Return FileINI.Result.Delete.ReadOnly
+
+            End If
+
+            System.IO.File.Delete(_CleanFilePath_)
+
+            Return FileINI.Result.Delete.Success
+
+        Catch _Exception_ As System.UnauthorizedAccessException
+
+            Return FileINI.Result.Delete.AccessDenied
+
+        Catch _Exception_ As System.IO.IOException
+
+            Return FileINI.Result.Delete.WriteError
+
+        Catch _Exception_ As System.Exception
+
+            Return FileINI.Result.Delete.Error
+
+        End Try
+
+    End Function
+
+    Public Shared Function [Exists](_FilePath_ As String) As FileINI.Result.Exists
+
+        Try
+
+            If _FilePath_ Is Nothing = True Then
+
+                Return FileINI.Result.Exists.InvalidFilePath
+
+            End If
+
+            Dim _CleanFilePath_ As String = _FilePath_.Trim()
+
+            If _CleanFilePath_ = String.Empty Then
+
+                Return FileINI.Result.Exists.InvalidFilePath
+
+            End If
+
+            _CleanFilePath_ = System.IO.Path.GetFullPath(_CleanFilePath_)
+
+            If System.IO.File.Exists(_CleanFilePath_) = True Then
+
+                Return FileINI.Result.Exists.Exists
+
+            End If
+
+            Return FileINI.Result.Exists.NotExists
+
+        Catch _Exception_ As System.UnauthorizedAccessException
+
+            Return FileINI.Result.Exists.AccessDenied
+
+        Catch _Exception_ As System.IO.IOException
+
+            Return FileINI.Result.Exists.ReadError
+
+        Catch _Exception_ As System.Exception
+
+            Return FileINI.Result.Exists.Error
+
+        End Try
+
+    End Function
+
+    Public Shared Function [Clear](_FilePath_ As String) As FileINI.Result.Clear
+
+        Try
+
+            If _FilePath_ Is Nothing = True Then
+
+                Return FileINI.Result.Clear.InvalidFilePath
+
+            End If
+
+            Dim _CleanFilePath_ As String = _FilePath_.Trim()
+
+            If _CleanFilePath_ = String.Empty Then
+
+                Return FileINI.Result.Clear.InvalidFilePath
+
+            End If
+
+            _CleanFilePath_ = System.IO.Path.GetFullPath(_CleanFilePath_)
+
+            If System.IO.File.Exists(_CleanFilePath_) = False Then
+
+                Return FileINI.Result.Clear.FileNotFound
+
+            End If
+
+            If (System.IO.File.GetAttributes(_CleanFilePath_) And System.IO.FileAttributes.ReadOnly) = System.IO.FileAttributes.ReadOnly Then
+
+                Return FileINI.Result.Clear.ReadOnly
+
+            End If
+
+            System.IO.File.WriteAllText(_CleanFilePath_, "[\]" & System.Environment.NewLine, System.Text.Encoding.UTF8)
+
+            Return FileINI.Result.Clear.Success
+
+        Catch _Exception_ As System.UnauthorizedAccessException
+
+            Return FileINI.Result.Clear.AccessDenied
+
+        Catch _Exception_ As System.IO.IOException
+
+            Return FileINI.Result.Clear.WriteError
+
+        Catch _Exception_ As System.Exception
+
+            Return FileINI.Result.Clear.Error
+
+        End Try
+
+    End Function
+
+    Public Shared Function [Load](_FilePath_ As String) As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))
+
+        Try
+
+            If _FilePath_ Is Nothing = True Then
+
+                Return Nothing
+
+            End If
+
+            Dim _CleanFilePath_ As String = _FilePath_.Trim()
+
+            If _CleanFilePath_ = String.Empty Then
+
+                Return Nothing
+
+            End If
+
+            _CleanFilePath_ = System.IO.Path.GetFullPath(_CleanFilePath_)
+
+            If System.IO.File.Exists(_CleanFilePath_) = False Then
+
+                Return Nothing
+
+            End If
+
+            Dim _Settings_ As New Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))(StringComparer.OrdinalIgnoreCase)
+
+            Dim _Blocks_ As New Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, String)))(StringComparer.OrdinalIgnoreCase)
+
+            Dim _CurrentKeyPath_ As String = "\"
+
+            _Settings_("\") = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+            _Blocks_("\") = New Dictionary(Of String, Dictionary(Of String, String))(StringComparer.OrdinalIgnoreCase)
+
+            For Each _Line_ As String In System.IO.File.ReadAllLines(_CleanFilePath_)
+
+                Dim _CleanLine_ As String = _Line_.Trim()
+
+                If _CleanLine_ = String.Empty Then
+
+                    Continue For
+
+                End If
+
+                If _CleanLine_.StartsWith("[") = True AndAlso _CleanLine_.EndsWith("]") = True Then
+
+                    _CurrentKeyPath_ = _CleanLine_.Substring(1, _CleanLine_.Length - 2).Trim().Replace("/", "\")
+
+                    If _CurrentKeyPath_ = String.Empty Then
+
+                        _CurrentKeyPath_ = "\"
+
+                    End If
+
+                    If _CurrentKeyPath_.StartsWith("\") = False Then
+
+                        _CurrentKeyPath_ = "\" & _CurrentKeyPath_.Trim("\"c)
+
+                    End If
+
+                    If _CurrentKeyPath_ <> "\" AndAlso _CurrentKeyPath_.EndsWith("\") = True AndAlso _CurrentKeyPath_.Trim("\"c) <> String.Empty Then
+
+                        _CurrentKeyPath_ = "\" & _CurrentKeyPath_.Trim("\"c)
+
+                    End If
+
+                    If _Settings_.ContainsKey(_CurrentKeyPath_) = False Then
+
+                        _Settings_(_CurrentKeyPath_) = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+                    End If
+
+                    If _Blocks_.ContainsKey(_CurrentKeyPath_) = False Then
+
+                        _Blocks_(_CurrentKeyPath_) = New Dictionary(Of String, Dictionary(Of String, String))(StringComparer.OrdinalIgnoreCase)
+
+                    End If
+
+                    Continue For
+
+                End If
+
+                If _CleanLine_.Contains("=") = True Then
+
+                    Dim _EqualIndex_ As Integer = _CleanLine_.IndexOf("="c)
+
+                    Dim _Name_ As String = _CleanLine_.Substring(0, _EqualIndex_).Trim()
+
+                    Dim _Data_ As String = _CleanLine_.Substring(_EqualIndex_ + 1).Trim()
+
+                    Dim _Quote_ As String = Chr(34)
+
+                    If _Name_.StartsWith(_Quote_) = True AndAlso _Name_.EndsWith(_Quote_) = True AndAlso _Name_.Length >= 2 Then
+
+                        _Name_ = _Name_.Substring(1, _Name_.Length - 2)
+
+                    End If
+
+                    If _Data_.StartsWith(_Quote_) = True AndAlso _Data_.EndsWith(_Quote_) = True AndAlso _Data_.Length >= 2 Then
+
+                        _Data_ = _Data_.Substring(1, _Data_.Length - 2)
+
+                    End If
+
+                    If _Name_.StartsWith("Value.") = True Then
+
+                        Dim _Parts_ As String() = _Name_.Split("."c)
+
+                        If _Parts_.Length = 3 Then
+
+                            Dim _Index_ As String = _Parts_(1)
+
+                            Dim _Field_ As String = _Parts_(2)
+
+                            If _Blocks_(_CurrentKeyPath_).ContainsKey(_Index_) = False Then
+
+                                _Blocks_(_CurrentKeyPath_)(_Index_) = New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+
+                            End If
+
+                            _Blocks_(_CurrentKeyPath_)(_Index_)(_Field_) = _Data_
+
+                        End If
+
+                    End If
+
+                End If
+
+            Next
+
+            For Each _KeyBlock_ As KeyValuePair(Of String, Dictionary(Of String, Dictionary(Of String, String))) In _Blocks_
+
+                If _Settings_.ContainsKey(_KeyBlock_.Key) = False Then
+
+                    _Settings_(_KeyBlock_.Key) = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+                End If
+
+                For Each _ValueBlock_ As KeyValuePair(Of String, Dictionary(Of String, String)) In _KeyBlock_.Value
+
+                    If _ValueBlock_.Value.ContainsKey("Name") = False OrElse _ValueBlock_.Value.ContainsKey("Data") = False OrElse _ValueBlock_.Value.ContainsKey("Type") = False Then
+
+                        Continue For
+
+                    End If
+
+                    Dim _ValueName_ As String = _ValueBlock_.Value("Name")
+
+                    Dim _ValueDataText_ As String = _ValueBlock_.Value("Data")
+
+                    Dim _ValueTypeText_ As String = _ValueBlock_.Value("Type")
+
+                    Dim _ValueDictionary_ As New Dictionary(Of String, Object)(StringComparer.OrdinalIgnoreCase)
+
+                    Select Case _ValueTypeText_
+
+                        Case "String", "ExpandString"
+
+                            _ValueDictionary_("Data") = _ValueDataText_
+
+                        Case "DWord"
+
+                            _ValueDictionary_("Data") = CInt(_ValueDataText_)
+
+                        Case "QWord"
+
+                            _ValueDictionary_("Data") = CLng(_ValueDataText_)
+
+                        Case "Binary"
+
+                            Dim _ByteList_ As New List(Of Byte)
+
+                            If _ValueDataText_ <> String.Empty Then
+
+                                For Each _HexPart_ As String In _ValueDataText_.Split(","c)
+
+                                    _ByteList_.Add(Convert.ToByte(_HexPart_, 16))
+
+                                Next
+
+                            End If
+
+                            _ValueDictionary_("Data") = _ByteList_.ToArray()
+
+                        Case "MultiString"
+
+                            If _ValueDataText_ = String.Empty Then
+
+                                _ValueDictionary_("Data") = New String() {}
+
+                            Else
+
+                                _ValueDictionary_("Data") = _ValueDataText_.Split("|"c)
+
+                            End If
+
+                        Case Else
+
+                            Continue For
+
+                    End Select
+
+                    _ValueDictionary_("Type") = _ValueTypeText_
+
+                    _Settings_(_KeyBlock_.Key)(_ValueName_) = _ValueDictionary_
+
+                Next
+
+            Next
+
+            Return _Settings_
+
+        Catch _Exception_ As System.Exception
+
+            Return Nothing
+
+        End Try
+
+    End Function
+
+    Public Shared Function [Save](_FilePath_ As String, _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))) As FileINI.Result.Save
+
+        Try
+
+            If _FilePath_ Is Nothing = True Then
+
+                Return FileINI.Result.Save.InvalidFilePath
+
+            End If
+
+            If _Settings_ Is Nothing = True Then
+
+                Return FileINI.Result.Save.InvalidValue
+
+            End If
+
+            Dim _CleanFilePath_ As String = _FilePath_.Trim()
+
+            If _CleanFilePath_ = String.Empty Then
+
+                Return FileINI.Result.Save.InvalidFilePath
+
+            End If
+
+            _CleanFilePath_ = System.IO.Path.GetFullPath(_CleanFilePath_)
+
+            If System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(_CleanFilePath_)) = False Then
+
+                Return FileINI.Result.Save.DirectoryNotFound
+
+            End If
+
+            If System.IO.File.Exists(_CleanFilePath_) = True AndAlso (System.IO.File.GetAttributes(_CleanFilePath_) And System.IO.FileAttributes.ReadOnly) = System.IO.FileAttributes.ReadOnly Then
+
+                Return FileINI.Result.Save.ReadOnly
+
+            End If
+
+            If _Settings_.ContainsKey("\") = False Then
+
+                _Settings_("\") = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+            End If
+
+            Dim _OriginalKeyPaths_ As New List(Of String)(_Settings_.Keys)
+
+            For Each _OriginalKeyPath_ As String In _OriginalKeyPaths_
+
+                Dim _ParentKeyPath_ As String = If(_OriginalKeyPath_ Is Nothing, "\", _OriginalKeyPath_.Trim().Replace("/", "\"))
+
+                If _ParentKeyPath_ = String.Empty Then
+
+                    _ParentKeyPath_ = "\"
+
+                End If
+
+                If _ParentKeyPath_.StartsWith("\") = False Then
+
+                    _ParentKeyPath_ = "\" & _ParentKeyPath_.Trim("\"c)
+
+                End If
+
+                If _ParentKeyPath_ <> "\" AndAlso _ParentKeyPath_.EndsWith("\") = True AndAlso _ParentKeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _ParentKeyPath_ = "\" & _ParentKeyPath_.Trim("\"c)
+
+                End If
+
+                If _ParentKeyPath_ <> "\" Then
+
+                    Dim _CreateKeyPath_ As String = "\"
+
+                    For Each _KeyPart_ As String In _ParentKeyPath_.Trim("\"c).Split("\"c)
+
+                        If _KeyPart_ <> String.Empty Then
+
+                            If _CreateKeyPath_ = "\" Then
+
+                                _CreateKeyPath_ = "\" & _KeyPart_
+
+                            Else
+
+                                _CreateKeyPath_ &= "\" & _KeyPart_
+
+                            End If
+
+                            If _Settings_.ContainsKey(_CreateKeyPath_) = False Then
+
+                                _Settings_(_CreateKeyPath_) = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+                            End If
+
+                        End If
+
+                    Next
+
+                End If
+
+            Next
+
+            Dim _Lines_ As New List(Of String)
+
+            Dim _Quote_ As String = Chr(34)
+
+            For Each _KeyItem_ As KeyValuePair(Of String, Dictionary(Of String, Dictionary(Of String, Object))) In _Settings_.OrderBy(Function(_Item_) _Item_.Key)
+
+                Dim _KeyPath_ As String = If(_KeyItem_.Key Is Nothing, "\", _KeyItem_.Key.Trim().Replace("/", "\"))
+
+                If _KeyPath_ = String.Empty Then
+
+                    _KeyPath_ = "\"
+
+                End If
+
+                If _KeyPath_.StartsWith("\") = False Then
+
+                    _KeyPath_ = "\" & _KeyPath_.Trim("\"c)
+
+                End If
+
+                If _KeyPath_ <> "\" AndAlso _KeyPath_.EndsWith("\") = True AndAlso _KeyPath_.Trim("\"c) <> String.Empty Then
+
+                    _KeyPath_ = "\" & _KeyPath_.Trim("\"c)
+
+                End If
+
+                _Lines_.Add("[" & _KeyPath_ & "]")
+
+                Dim _ValueIndex_ As Integer = 1
+
+                For Each _ValueItem_ As KeyValuePair(Of String, Dictionary(Of String, Object)) In _KeyItem_.Value
+
+                    If _ValueItem_.Value.ContainsKey("Data") = False OrElse _ValueItem_.Value.ContainsKey("Type") = False Then
+
+                        Return FileINI.Result.Save.InvalidValue
+
+                    End If
+
+                    Dim _ValueName_ As String = If(_ValueItem_.Key Is Nothing, String.Empty, _ValueItem_.Key)
+
+                    Dim _TypeText_ As String = CStr(_ValueItem_.Value("Type"))
+
+                    Dim _Data_ As Object = _ValueItem_.Value("Data")
+
+                    Dim _DataText_ As String = String.Empty
+
+                    Select Case _TypeText_
+
+                        Case "String", "ExpandString"
+
+                            _DataText_ = CStr(_Data_)
+
+                        Case "DWord"
+
+                            _DataText_ = CStr(CInt(_Data_))
+
+                        Case "QWord"
+
+                            _DataText_ = CStr(CLng(_Data_))
+
+                        Case "Binary"
+
+                            Dim _Bytes_ As Byte() = TryCast(_Data_, Byte())
+
+                            If _Bytes_ Is Nothing = True Then
+
+                                Return FileINI.Result.Save.InvalidValue
+
+                            End If
+
+                            Dim _HexParts_ As New List(Of String)
+
+                            For Each _Byte_ As Byte In _Bytes_
+
+                                _HexParts_.Add(_Byte_.ToString("X2"))
+
+                            Next
+
+                            _DataText_ = String.Join(",", _HexParts_.ToArray())
+
+                        Case "MultiString"
+
+                            Dim _Strings_ As String() = TryCast(_Data_, String())
+
+                            If _Strings_ Is Nothing = True Then
+
+                                Return FileINI.Result.Save.InvalidValue
+
+                            End If
+
+                            _DataText_ = String.Join("|", _Strings_)
+
+                        Case Else
+
+                            Return FileINI.Result.Save.InvalidValue
+
+                    End Select
+
+                    Dim _Prefix_ As String = "Value." & _ValueIndex_.ToString("0000")
+
+                    _Lines_.Add(_Quote_ & _Prefix_ & ".Name" & _Quote_ & "=" & _Quote_ & _ValueName_ & _Quote_)
+
+                    _Lines_.Add(_Quote_ & _Prefix_ & ".Data" & _Quote_ & "=" & _Quote_ & _DataText_ & _Quote_)
+
+                    _Lines_.Add(_Quote_ & _Prefix_ & ".Type" & _Quote_ & "=" & _Quote_ & _TypeText_ & _Quote_)
+
+                    _ValueIndex_ += 1
+
+                Next
+
+                _Lines_.Add(String.Empty)
+
+            Next
+
+            System.IO.File.WriteAllLines(_CleanFilePath_, _Lines_.ToArray(), System.Text.Encoding.UTF8)
+
+            Return FileINI.Result.Save.Success
+
+        Catch _Exception_ As System.UnauthorizedAccessException
+
+            Return FileINI.Result.Save.AccessDenied
+
+        Catch _Exception_ As System.IO.IOException
+
+            Return FileINI.Result.Save.WriteError
+
+        Catch _Exception_ As System.Exception
+
+            Return FileINI.Result.Save.Error
+
+        End Try
+
+    End Function
+
+    Public Shared Function [LoadEncrypted](_FilePath_ As String, _EncryptedValueName_ As String, _EncryptionKey_ As String) As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))
+
+        Try
+
+            If _EncryptedValueName_ Is Nothing = True OrElse _EncryptedValueName_.Trim() = String.Empty Then
+
+                Return Nothing
+
+            End If
+
+            If _EncryptionKey_ Is Nothing = True OrElse _EncryptionKey_ = String.Empty Then
+
+                Return Nothing
+
+            End If
+
+            Dim _ContainerSettings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))) = FileINI.[Load](_FilePath_)
+
+            If _ContainerSettings_ Is Nothing = True Then
+
+                Return Nothing
+
+            End If
+
+            If _ContainerSettings_.ContainsKey("\") = False Then
+
+                Return Nothing
+
+            End If
+
+            Dim _CleanEncryptedValueName_ As String = _EncryptedValueName_.Trim()
+
+            If _ContainerSettings_("\").ContainsKey(_CleanEncryptedValueName_) = False Then
+
+                Return Nothing
+
+            End If
+
+            Dim _EncryptedText_ As String = CStr(_ContainerSettings_("\")(_CleanEncryptedValueName_)("Data"))
+
+            Dim _EncryptedParts_ As String() = _EncryptedText_.Split(":"c)
+
+            If _EncryptedParts_.Length <> 5 OrElse _EncryptedParts_(0) <> "RSEV1" Then
+
+                Return Nothing
+
+            End If
+
+            Dim _Salt_ As Byte() = System.Convert.FromBase64String(_EncryptedParts_(1))
+
+            Dim _IV_ As Byte() = System.Convert.FromBase64String(_EncryptedParts_(2))
+
+            Dim _CipherBytes_ As Byte() = System.Convert.FromBase64String(_EncryptedParts_(3))
+
+            Dim _StoredHmacBytes_ As Byte() = System.Convert.FromBase64String(_EncryptedParts_(4))
+
+            Dim _DeriveBytes_ As New System.Security.Cryptography.Rfc2898DeriveBytes(_EncryptionKey_, _Salt_, 10000)
+
+            Dim _DerivedBytes_ As Byte() = _DeriveBytes_.GetBytes(64)
+
+            _DeriveBytes_.Dispose()
+
+            Dim _AesKey_ As Byte() = New Byte(31) {}
+
+            Dim _HmacKey_ As Byte() = New Byte(31) {}
+
+            System.Buffer.BlockCopy(_DerivedBytes_, 0, _AesKey_, 0, 32)
+
+            System.Buffer.BlockCopy(_DerivedBytes_, 32, _HmacKey_, 0, 32)
+
+            Dim _HmacData_ As Byte() = New Byte(_Salt_.Length + _IV_.Length + _CipherBytes_.Length - 1) {}
+
+            System.Buffer.BlockCopy(_Salt_, 0, _HmacData_, 0, _Salt_.Length)
+
+            System.Buffer.BlockCopy(_IV_, 0, _HmacData_, _Salt_.Length, _IV_.Length)
+
+            System.Buffer.BlockCopy(_CipherBytes_, 0, _HmacData_, _Salt_.Length + _IV_.Length, _CipherBytes_.Length)
+
+            Dim _Hmac_ As New System.Security.Cryptography.HMACSHA256(_HmacKey_)
+
+            Dim _CalculatedHmacBytes_ As Byte() = _Hmac_.ComputeHash(_HmacData_)
+
+            _Hmac_.Dispose()
+
+            If _StoredHmacBytes_.Length <> _CalculatedHmacBytes_.Length Then
+
+                Return Nothing
+
+            End If
+
+            Dim _HmacValid_ As Boolean = True
+
+            For _Index_ As Integer = 0 To _StoredHmacBytes_.Length - 1
+
+                If _StoredHmacBytes_(_Index_) <> _CalculatedHmacBytes_(_Index_) Then
+
+                    _HmacValid_ = False
+
+                End If
+
+            Next
+
+            If _HmacValid_ = False Then
+
+                Return Nothing
+
+            End If
+
+            Dim _Aes_ As System.Security.Cryptography.Aes = System.Security.Cryptography.Aes.Create()
+
+            _Aes_.KeySize = 256
+
+            _Aes_.BlockSize = 128
+
+            _Aes_.Mode = System.Security.Cryptography.CipherMode.CBC
+
+            _Aes_.Padding = System.Security.Cryptography.PaddingMode.PKCS7
+
+            _Aes_.Key = _AesKey_
+
+            _Aes_.IV = _IV_
+
+            Dim _Decryptor_ As System.Security.Cryptography.ICryptoTransform = _Aes_.CreateDecryptor()
+
+            Dim _CipherStream_ As New System.IO.MemoryStream(_CipherBytes_)
+
+            Dim _CryptoStream_ As New System.Security.Cryptography.CryptoStream(_CipherStream_, _Decryptor_, System.Security.Cryptography.CryptoStreamMode.Read)
+
+            Dim _PlainStream_ As New System.IO.MemoryStream()
+
+            _CryptoStream_.CopyTo(_PlainStream_)
+
+            Dim _PlainBytes_ As Byte() = _PlainStream_.ToArray()
+
+            _PlainStream_.Close()
+
+            _CryptoStream_.Close()
+
+            _CipherStream_.Close()
+
+            _Decryptor_.Dispose()
+
+            _Aes_.Dispose()
+
+            Dim _SerializedText_ As String = System.Text.Encoding.UTF8.GetString(_PlainBytes_)
+
+            Dim _Settings_ As New Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))(StringComparer.OrdinalIgnoreCase)
+
+            _Settings_("\") = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+            Dim _SerializedLines_ As String() = _SerializedText_.Replace(vbCrLf, vbLf).Replace(vbCr, vbLf).Split(ChrW(10))
+
+            For Each _Line_ As String In _SerializedLines_
+
+                If _Line_ Is Nothing = True OrElse _Line_ = String.Empty Then
+
+                    Continue For
+
+                End If
+
+                If _Line_ = "RSEV1-DICTIONARY" Then
+
+                    Continue For
+
+                End If
+
+                Dim _LineParts_ As String() = _Line_.Split("|"c)
+
+                If _LineParts_.Length = 2 AndAlso _LineParts_(0) = "K" Then
+
+                    Dim _KeyPath_ As String = System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(_LineParts_(1)))
+
+                    If _Settings_.ContainsKey(_KeyPath_) = False Then
+
+                        _Settings_(_KeyPath_) = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+                    End If
+
+                End If
+
+                If _LineParts_.Length = 5 AndAlso _LineParts_(0) = "V" Then
+
+                    Dim _KeyPath_ As String = System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(_LineParts_(1)))
+
+                    Dim _ValueName_ As String = System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(_LineParts_(2)))
+
+                    Dim _TypeText_ As String = System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(_LineParts_(3)))
+
+                    Dim _DataText_ As String = System.Text.Encoding.UTF8.GetString(System.Convert.FromBase64String(_LineParts_(4)))
+
+                    Dim _Data_ As Object = Nothing
+
+                    Select Case _TypeText_
+
+                        Case "String", "ExpandString"
+
+                            _Data_ = _DataText_
+
+                        Case "DWord"
+
+                            _Data_ = CInt(_DataText_)
+
+                        Case "QWord"
+
+                            _Data_ = CLng(_DataText_)
+
+                        Case "Binary"
+
+                            Dim _ByteList_ As New List(Of Byte)
+
+                            If _DataText_.Trim() <> String.Empty Then
+
+                                For Each _HexPart_ As String In _DataText_.Split(","c)
+
+                                    _ByteList_.Add(System.Convert.ToByte(_HexPart_.Trim(), 16))
+
+                                Next
+
+                            End If
+
+                            _Data_ = _ByteList_.ToArray()
+
+                        Case "MultiString"
+
+                            If _DataText_ = String.Empty Then
+
+                                _Data_ = New String() {}
+
+                            Else
+
+                                _Data_ = _DataText_.Split("|"c)
+
+                            End If
+
+                        Case Else
+
+                            Return Nothing
+
+                    End Select
+
+                    If _Settings_.ContainsKey(_KeyPath_) = False Then
+
+                        _Settings_(_KeyPath_) = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+                    End If
+
+                    Dim _ValueDictionary_ As New Dictionary(Of String, Object)(StringComparer.OrdinalIgnoreCase)
+
+                    _ValueDictionary_("Data") = _Data_
+
+                    _ValueDictionary_("Type") = _TypeText_
+
+                    _Settings_(_KeyPath_)(_ValueName_) = _ValueDictionary_
+
+                End If
+
+            Next
+
+            Return _Settings_
+
+        Catch _Exception_ As System.Exception
+
+            Return Nothing
+
+        End Try
+
+    End Function
+
+    Public Shared Function [SaveEncrypted](_FilePath_ As String, _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))), _EncryptedValueName_ As String, _EncryptionKey_ As String) As FileINI.Result.Save
+
+        Try
+
+            If _Settings_ Is Nothing = True Then
+
+                Return FileINI.Result.Save.InvalidValue
+
+            End If
+
+            If _EncryptedValueName_ Is Nothing = True OrElse _EncryptedValueName_.Trim() = String.Empty Then
+
+                Return FileINI.Result.Save.InvalidValue
+
+            End If
+
+            If _EncryptionKey_ Is Nothing = True OrElse _EncryptionKey_ = String.Empty Then
+
+                Return FileINI.Result.Save.InvalidValue
+
+            End If
+
+            Dim _SerializedLines_ As New List(Of String)
+
+            _SerializedLines_.Add("RSEV1-DICTIONARY")
+
+            For Each _KeyItem_ As KeyValuePair(Of String, Dictionary(Of String, Dictionary(Of String, Object))) In _Settings_
+
+                Dim _KeyPathBase64_ As String = System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(_KeyItem_.Key))
+
+                _SerializedLines_.Add("K|" & _KeyPathBase64_)
+
+                If _KeyItem_.Value Is Nothing = True Then
+
+                    Continue For
+
+                End If
+
+                For Each _ValueItem_ As KeyValuePair(Of String, Dictionary(Of String, Object)) In _KeyItem_.Value
+
+                    If _ValueItem_.Value Is Nothing = True OrElse _ValueItem_.Value.ContainsKey("Data") = False OrElse _ValueItem_.Value.ContainsKey("Type") = False Then
+
+                        Return FileINI.Result.Save.InvalidValue
+
+                    End If
+
+                    Dim _TypeText_ As String = CStr(_ValueItem_.Value("Type"))
+
+                    Dim _Data_ As Object = _ValueItem_.Value("Data")
+
+                    Dim _DataText_ As String = String.Empty
+
+                    Select Case _TypeText_
+
+                        Case "String", "ExpandString"
+
+                            _DataText_ = CStr(_Data_)
+
+                        Case "DWord"
+
+                            _DataText_ = CInt(_Data_).ToString()
+
+                        Case "QWord"
+
+                            _DataText_ = CLng(_Data_).ToString()
+
+                        Case "Binary"
+
+                            Dim _Bytes_ As Byte() = TryCast(_Data_, Byte())
+
+                            If _Bytes_ Is Nothing = True Then
+
+                                Return FileINI.Result.Save.InvalidValue
+
+                            End If
+
+                            Dim _HexParts_ As New List(Of String)
+
+                            For Each _Byte_ As Byte In _Bytes_
+
+                                _HexParts_.Add(_Byte_.ToString("X2"))
+
+                            Next
+
+                            _DataText_ = String.Join(",", _HexParts_.ToArray())
+
+                        Case "MultiString"
+
+                            Dim _Strings_ As String() = TryCast(_Data_, String())
+
+                            If _Strings_ Is Nothing = True Then
+
+                                Return FileINI.Result.Save.InvalidValue
+
+                            End If
+
+                            _DataText_ = String.Join("|", _Strings_)
+
+                        Case Else
+
+                            Return FileINI.Result.Save.InvalidValue
+
+                    End Select
+
+                    Dim _ValueNameBase64_ As String = System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(_ValueItem_.Key))
+
+                    Dim _TypeBase64_ As String = System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(_TypeText_))
+
+                    Dim _DataBase64_ As String = System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(_DataText_))
+
+                    _SerializedLines_.Add("V|" & _KeyPathBase64_ & "|" & _ValueNameBase64_ & "|" & _TypeBase64_ & "|" & _DataBase64_)
+
+                Next
+
+            Next
+
+            Dim _SerializedText_ As String = String.Join(vbLf, _SerializedLines_.ToArray())
+
+            Dim _PlainBytes_ As Byte() = System.Text.Encoding.UTF8.GetBytes(_SerializedText_)
+
+            Dim _Salt_ As Byte() = New Byte(15) {}
+
+            Dim _IV_ As Byte() = New Byte(15) {}
+
+            Dim _RandomGenerator_ As New System.Security.Cryptography.RNGCryptoServiceProvider()
+
+            _RandomGenerator_.GetBytes(_Salt_)
+
+            _RandomGenerator_.GetBytes(_IV_)
+
+            _RandomGenerator_.Dispose()
+
+            Dim _DeriveBytes_ As New System.Security.Cryptography.Rfc2898DeriveBytes(_EncryptionKey_, _Salt_, 10000)
+
+            Dim _DerivedBytes_ As Byte() = _DeriveBytes_.GetBytes(64)
+
+            _DeriveBytes_.Dispose()
+
+            Dim _AesKey_ As Byte() = New Byte(31) {}
+
+            Dim _HmacKey_ As Byte() = New Byte(31) {}
+
+            System.Buffer.BlockCopy(_DerivedBytes_, 0, _AesKey_, 0, 32)
+
+            System.Buffer.BlockCopy(_DerivedBytes_, 32, _HmacKey_, 0, 32)
+
+            Dim _Aes_ As System.Security.Cryptography.Aes = System.Security.Cryptography.Aes.Create()
+
+            _Aes_.KeySize = 256
+
+            _Aes_.BlockSize = 128
+
+            _Aes_.Mode = System.Security.Cryptography.CipherMode.CBC
+
+            _Aes_.Padding = System.Security.Cryptography.PaddingMode.PKCS7
+
+            _Aes_.Key = _AesKey_
+
+            _Aes_.IV = _IV_
+
+            Dim _Encryptor_ As System.Security.Cryptography.ICryptoTransform = _Aes_.CreateEncryptor()
+
+            Dim _MemoryStream_ As New System.IO.MemoryStream()
+
+            Dim _CryptoStream_ As New System.Security.Cryptography.CryptoStream(_MemoryStream_, _Encryptor_, System.Security.Cryptography.CryptoStreamMode.Write)
+
+            _CryptoStream_.Write(_PlainBytes_, 0, _PlainBytes_.Length)
+
+            _CryptoStream_.FlushFinalBlock()
+
+            Dim _CipherBytes_ As Byte() = _MemoryStream_.ToArray()
+
+            _CryptoStream_.Close()
+
+            _MemoryStream_.Close()
+
+            _Encryptor_.Dispose()
+
+            _Aes_.Dispose()
+
+            Dim _HmacData_ As Byte() = New Byte(_Salt_.Length + _IV_.Length + _CipherBytes_.Length - 1) {}
+
+            System.Buffer.BlockCopy(_Salt_, 0, _HmacData_, 0, _Salt_.Length)
+
+            System.Buffer.BlockCopy(_IV_, 0, _HmacData_, _Salt_.Length, _IV_.Length)
+
+            System.Buffer.BlockCopy(_CipherBytes_, 0, _HmacData_, _Salt_.Length + _IV_.Length, _CipherBytes_.Length)
+
+            Dim _Hmac_ As New System.Security.Cryptography.HMACSHA256(_HmacKey_)
+
+            Dim _HmacBytes_ As Byte() = _Hmac_.ComputeHash(_HmacData_)
+
+            _Hmac_.Dispose()
+
+            Dim _EncryptedText_ As String = "RSEV1:" & System.Convert.ToBase64String(_Salt_) & ":" & System.Convert.ToBase64String(_IV_) & ":" & System.Convert.ToBase64String(_CipherBytes_) & ":" & System.Convert.ToBase64String(_HmacBytes_)
+
+            Dim _ContainerSettings_ As New Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object)))(StringComparer.OrdinalIgnoreCase)
+
+            _ContainerSettings_("\") = New Dictionary(Of String, Dictionary(Of String, Object))(StringComparer.OrdinalIgnoreCase)
+
+            Dim _EncryptedValue_ As New Dictionary(Of String, Object)(StringComparer.OrdinalIgnoreCase)
+
+            _EncryptedValue_("Data") = _EncryptedText_
+
+            _EncryptedValue_("Type") = "String"
+
+            _ContainerSettings_("\")(_EncryptedValueName_.Trim()) = _EncryptedValue_
+
+            Return FileINI.[Save](_FilePath_, _ContainerSettings_)
+
+        Catch _Exception_ As System.Exception
+
+            Return FileINI.Result.Save.Error
+
+        End Try
+
+    End Function
+
+    Public Shared Function [Encrypt](_FilePath_ As String, _EncryptedValueName_ As String, _EncryptionKey_ As String) As FileINI.Result.Encrypt
+
+        Try
+
+            If _FilePath_ Is Nothing = True OrElse _FilePath_.Trim() = String.Empty Then
+
+                Return FileINI.Result.Encrypt.InvalidFilePath
+
+            End If
+
+            If _EncryptedValueName_ Is Nothing = True OrElse _EncryptedValueName_.Trim() = String.Empty Then
+
+                Return FileINI.Result.Encrypt.InvalidEncryptedValueName
+
+            End If
+
+            If _EncryptionKey_ Is Nothing = True OrElse _EncryptionKey_ = String.Empty Then
+
+                Return FileINI.Result.Encrypt.InvalidEncryptionKey
+
+            End If
+
+            Dim _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))) = FileINI.[Load](_FilePath_)
+
+            If _Settings_ Is Nothing = True Then
+
+                Return FileINI.Result.Encrypt.LoadError
+
+            End If
+
+            Dim _Result_ As FileINI.Result.Save = FileINI.SaveEncrypted(_FilePath_, _Settings_, _EncryptedValueName_, _EncryptionKey_)
+
+            If _Result_ <> FileINI.Result.Save.Success Then
+
+                Return FileINI.Result.Encrypt.SaveError
+
+            End If
+
+            Return FileINI.Result.Encrypt.Success
+
+        Catch _Exception_ As System.Exception
+
+            Return FileINI.Result.Encrypt.Error
+
+        End Try
+
+    End Function
+
+    Public Shared Function [Decrypt](_FilePath_ As String, _EncryptedValueName_ As String, _EncryptionKey_ As String) As FileINI.Result.Decrypt
+
+        Try
+
+            If _FilePath_ Is Nothing = True OrElse _FilePath_.Trim() = String.Empty Then
+
+                Return FileINI.Result.Decrypt.InvalidFilePath
+
+            End If
+
+            If _EncryptedValueName_ Is Nothing = True OrElse _EncryptedValueName_.Trim() = String.Empty Then
+
+                Return FileINI.Result.Decrypt.InvalidEncryptedValueName
+
+            End If
+
+            If _EncryptionKey_ Is Nothing = True OrElse _EncryptionKey_ = String.Empty Then
+
+                Return FileINI.Result.Decrypt.InvalidEncryptionKey
+
+            End If
+
+            Dim _Settings_ As Dictionary(Of String, Dictionary(Of String, Dictionary(Of String, Object))) = FileINI.LoadEncrypted(_FilePath_, _EncryptedValueName_, _EncryptionKey_)
+
+            If _Settings_ Is Nothing = True Then
+
+                Return FileINI.Result.Decrypt.LoadEncryptedError
+
+            End If
+
+            Dim _Result_ As FileINI.Result.Save = FileINI.[Save](_FilePath_, _Settings_)
+
+            If _Result_ <> FileINI.Result.Save.Success Then
+
+                Return FileINI.Result.Decrypt.SaveError
+
+            End If
+
+            Return FileINI.Result.Decrypt.Success
+
+        Catch _Exception_ As System.Exception
+
+            Return FileINI.Result.Decrypt.Error
+
+        End Try
+
+    End Function
+
+End Class
